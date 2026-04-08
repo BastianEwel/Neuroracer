@@ -1,8 +1,9 @@
 import pygame
-import math
 import sys
 
-from assets.Color import WHITE, LIGHT_GRAY
+from GameLogic.Car import Car
+from GameLogic.Track import Track
+from assets.Color import WHITE, LIGHT_GREY
 
 pygame.init()
 
@@ -10,38 +11,24 @@ screen = pygame.display.set_mode((1280, 720))
 pygame.display.set_caption("Neuroracer")
 clock = pygame.time.Clock()
 
-car_img = pygame.image.load("assets/car.png") # test car
-x = 50
-y = 50
-width = 40
-height = 60
-vel = 3 # velocity
-
-
+car1 = Car()
+track1 = Track()
 
 running = True
 
 while running:
-    screen.fill(LIGHT_GRAY)
+    screen.fill(LIGHT_GREY)
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit()
 
-    keys = pygame.key.get_pressed()
+    track1.draw(screen)
 
-    if keys[pygame.K_LEFT]:
-        x -= vel
-    if keys[pygame.K_RIGHT]:
-        x += vel
-    if keys[pygame.K_UP]:
-        y -= vel
-    if keys[pygame.K_DOWN]:
-        y += vel
+    car1.update()
+    car1.draw(screen)
 
-    screen.blit(car_img, (x, y))
 
-    pygame.display.flip()
+    pygame.display.flip() # writes the framebuffer on the screen
     clock.tick(60)
-
