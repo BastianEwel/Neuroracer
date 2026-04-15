@@ -3,11 +3,11 @@ import sys
 
 from GameLogic.Car import Car
 from GameLogic.Track import Track
-from assets.Color import WHITE, LIGHT_GREY
+from assets.Color import WHITE, LIGHT_GREY, NEAR_BLACK
 
 pygame.init()
 
-screen = pygame.display.set_mode((1280, 720))
+screen = pygame.display.set_mode((1600, 900))
 pygame.display.set_caption("Neuroracer")
 clock = pygame.time.Clock()
 
@@ -17,7 +17,7 @@ track1 = Track()
 running = True
 
 while running:
-    screen.fill(LIGHT_GREY)
+    screen.fill(NEAR_BLACK)
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
