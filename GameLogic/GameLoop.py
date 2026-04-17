@@ -7,23 +7,32 @@ from assets.Color import WHITE, LIGHT_GREY, NEAR_BLACK
 
 pygame.init()
 
-screen = pygame.display.set_mode((1600, 900))
+WIDTH, HEIGHT = 1600, 900
+
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Neuroracer")
-clock = pygame.time.Clock()
 
 car1 = Car()
 track1 = Track()
 
+FPS = 60
+
+def draw(win, images): #kann sein unnötig
+    for img, pos in images:
+        win.blit(img, pos)
+
 running = True
+clock = pygame.time.Clock()
 
 while running:
-    screen.fill(NEAR_BLACK)
+    clock.tick(FPS)
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit()
 
+    screen.fill((0, 0, 0))
     track1.draw(screen)
 
     car1.update()
@@ -31,4 +40,4 @@ while running:
 
 
     pygame.display.flip() # writes the framebuffer on the screen
-    clock.tick(60)
+
