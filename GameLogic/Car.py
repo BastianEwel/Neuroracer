@@ -2,21 +2,19 @@ import math
 
 import pygame
 
-from assets.Color import BLACK
-from assets.utils import blit_rotate_center
+from assets.utils import blit_rotate_center, scale_image
 
 
 class Car:
-    RACE_CAR = pygame.image.load("assets/car.png")
+    RACE_CAR = scale_image(pygame.image.load("assets/car.png"), 1)
 
     def __init__(self):
         self.img = self.RACE_CAR
-        self.x = 50
-        self.y = 50
+        self.x, self.y = 2646, 2661 # starting position
         self.vel = 0
-        self.max_vel = 3
-        self.acceleration = 0.1
-        self.rotation_vel = 2
+        self.max_vel = 8
+        self.acceleration = 0.2
+        self.rotation_vel = 3
         self.angle = 0
 
     def rotate(self, left=False, right=False):
@@ -45,5 +43,5 @@ class Car:
         self.x += math.cos(math.radians(self.angle)) * self.vel
         self.y -= math.sin(math.radians(self.angle)) * self.vel
 
-    def draw(self, screen):
-        blit_rotate_center(screen, self.img, (self.x, self.y), self.angle)
+    def draw(self, screen, cam_x, cam_y):
+        blit_rotate_center(screen, self.img, (self.x - cam_x, self.y - cam_y), self.angle)
