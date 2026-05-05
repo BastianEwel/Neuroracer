@@ -36,11 +36,13 @@ while running:
     screen.fill(Color.OFF_WHITE)
 
     fps = int(clock.get_fps())
-    text_surface = font.render(f"FPS: {fps}", True, (0, 0, 0))
+    text_surface = font.render(f"fps: {fps}", True, (0, 0, 0))
     screen.blit(text_surface, (10, 10))
-    elapsed = (pygame.time.get_ticks() - start_time) // 1000
-    time_surface = font.render(f"Zeit: {elapsed}s", True, (0, 0, 0))
-    screen.blit(time_surface, (10, 30))
+    elapsed = pygame.time.get_ticks() - start_time
+    seconds = elapsed // 1000
+    ms = elapsed % 1000
+    time_surface = font.render(f"time: {seconds}.{ms:03d}", True, (0, 0, 0))
+    screen.blit(time_surface, (10, 35))
 
     corners = car1.get_corners()
     segments = track1.get_segments()
