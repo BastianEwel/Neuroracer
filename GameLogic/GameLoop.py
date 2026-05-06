@@ -14,6 +14,9 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Neuroracer")
 
 car1 = Car()
+lap_started = False
+lap_count = 0
+was_on_line = False
 track1 = Track()
 
 FPS = 60
@@ -23,6 +26,22 @@ running = True
 clock = pygame.time.Clock()
 
 font = pygame.font.SysFont("Courier New", 24)
+
+def draw_hud(elapsed, lap_count):
+    fps = int(clock.get_fps())
+    text_surface = font.render(f"fps: {fps}", True, (0, 0, 0))
+    screen.blit(text_surface, (10, 10))
+
+    speed_surface = font.render(f"speed: {car1.vel}", True, (0, 0, 0))
+    screen.blit(speed_surface, (10, 35))
+
+    seconds = elapsed // 1000
+    ms = elapsed % 1000
+    time_surface = font.render(f"time: {seconds}.{ms:03d}", True, (0, 0, 0))
+    screen.blit(time_surface, (10, 60))
+
+    lap_surface = font.render(f"lap: {lap_count}", True, (0, 0, 0))
+    screen.blit(lap_surface, (10, 85))
 
 while running:
     clock.tick(FPS)
@@ -34,15 +53,6 @@ while running:
             sys.exit()
 
     screen.fill(Color.OFF_WHITE)
-
-    fps = int(clock.get_fps())
-    text_surface = font.render(f"fps: {fps}", True, (0, 0, 0))
-    screen.blit(text_surface, (10, 10))
-    elapsed = pygame.time.get_ticks() - start_time
-    seconds = elapsed // 1000
-    ms = elapsed % 1000
-    time_surface = font.render(f"time: {seconds}.{ms:03d}", True, (0, 0, 0))
-    screen.blit(time_surface, (10, 35))
 
     corners = car1.get_corners()
     segments = track1.get_segments()
@@ -58,7 +68,35 @@ while running:
         for b1, b2 in segments:
             if segments_intersect(a1, a2, b1, b2):
                 car1.reset()
-                start_time = pygame.time.get_ticks()
+                lap_started = False
+                was_on_line = False
+                elapsed = 0
+
+    starting_line = track1.get_starting_line()
+
+    on_line = False
+
+    for a1, a2 in car_sides:
+        for b1, b2 in starting_line:
+            if segments_intersect(a1, a2, b1, b2):
+                on_line = True
+
+    if on_line:
+        if not was_on_line:
+            if lap_started:
+                lap_count += 1
+            lap_started = True
+            start_time = pygame.time.get_ticks()
+        was_on_line = True
+    else:
+        was_on_line = False
+
+    if lap_started:
+        elapsed = pygame.time.get_ticks() - start_time
+    else:
+        elapsed = 0
+
+    draw_hud(elapsed, lap_count)
 
     cam_x = car1.x - screen.get_width() / 2
     cam_y = car1.y - screen.get_height() / 2
@@ -69,4 +107,3 @@ while running:
 
 
     pygame.display.flip() # writes the framebuffer on the screen
-

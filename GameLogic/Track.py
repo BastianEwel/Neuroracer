@@ -6,9 +6,9 @@ from assets import Color
 class Track:
 
     def __init__(self):
-        self.starting_zone_points = [
-            [(2150, 344), (2150, 734)],
-            [(2210, 344), (2210, 734)]
+        self.starting_line_points = [
+            (2210, 344),
+            (2210, 734)
         ]
 
         self.left_combined_points = [
@@ -468,6 +468,12 @@ class Track:
             (2786, 2571)
         ]
 
+    def get_starting_line(self):
+        segments = []
+        for i in range(len(self.starting_line_points) - 1):
+            segments.append((self.starting_line_points[i], self. starting_line_points[i + 1]))
+        return segments
+
     def get_segments(self):
         segments = []
         for i in range(len(self.left_points) - 1):
@@ -481,13 +487,12 @@ class Track:
         return segments
 
     def draw(self, screen, cam_x, cam_y):
-        for line in self.starting_zone_points:
-            shifted = [(x - cam_x, y - cam_y) for x, y in line]
-            pygame.draw.lines(screen, Color.BRIGHT_RED, False, shifted, 8)
+        shifted_starting_line_points = [(x - cam_x, y - cam_y) for x, y in self.starting_line_points]
         shifted_left_combined_points = [(x - cam_x, y - cam_y) for x, y in self.left_combined_points]
         shifted_right_combined_points = [(x - cam_x, y - cam_y) for x, y in self.right_combined_points]
         shifted_right_points = [(x - cam_x, y - cam_y) for x, y in self.right_points]
         shifted_left_points = [(x - cam_x, y - cam_y) for x, y in self.left_points]
+        pygame.draw.lines(screen, Color.BRIGHT_RED, False, shifted_starting_line_points, 8)
         pygame.draw.lines(screen, Color.NEAR_BLACK, False, shifted_left_combined_points, 8)
         pygame.draw.lines(screen, Color.NEAR_BLACK, False, shifted_right_combined_points, 8)
         pygame.draw.lines(screen, Color.NEAR_BLACK, False, shifted_right_points, 8)
