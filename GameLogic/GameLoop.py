@@ -58,10 +58,10 @@ while running:
     segments = track1.get_segments()
 
     car_sides = [
-    (corners[0], corners[1]),
-    (corners[1], corners[2]),
-    (corners[2], corners[3]),
-    (corners[3], corners[0])
+        (corners[0], corners[1]),
+        (corners[1], corners[2]),
+        (corners[2], corners[3]),
+        (corners[3], corners[0])
     ]
 
     for a1, a2 in car_sides:
@@ -103,7 +103,7 @@ while running:
     track1.draw(screen, cam_x, cam_y)
 
     car1.update()
-    car1.draw(screen, cam_x, cam_y)
+    car1.draw(screen, cam_x, cam_y, segments)
 
 
     pygame.display.flip() # writes the framebuffer on the screen

@@ -1,13 +1,15 @@
 import math
 
 import pygame
+
+from GameLogic.raycasts import cast_ray, ray_smallest_dist
 from assets import Color
 
 from assets.utils import blit_rotate_center, scale_image
 
 
 class Car:
-    RACE_CAR = scale_image(pygame.image.load("assets/car.png"), 1)
+    car_mid = (20, 10)
     car_length = 40
     car_height = 20
 
@@ -73,5 +75,15 @@ class Car:
         self.x += math.cos(math.radians(self.angle)) * self.vel
         self.y -= math.sin(math.radians(self.angle)) * self.vel
 
-    def draw(self, screen, cam_x, cam_y):
+    def draw(self, screen, cam_x, cam_y, segments):
+
+        angles = [-90, -75, -60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90]
+
+        for angle in angles:
+            result_ray = ray_smallest_dist((self.x + self.car_mid[0], self.y + self.car_mid[1]), segments, self.angle, angle)
+            if result_ray[1] is not None:
+                pygame.draw.line(screen, Color.LIGHT_GREY,
+                             (self.x + self.car_mid[0] - cam_x, self.y + self.car_mid[1] - cam_y),
+                             (result_ray[1][0] - cam_x, result_ray[1][1] - cam_y))
+
         blit_rotate_center(screen, self.original_car, (self.x - cam_x, self.y - cam_y), self.angle)
