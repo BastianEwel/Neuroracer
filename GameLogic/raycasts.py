@@ -1,6 +1,6 @@
 import math
 
-ray_length = 2300
+ray_length = 3000
 
 def cast_ray(x, y, car_angle, ray_angle):
     angle = car_angle + ray_angle

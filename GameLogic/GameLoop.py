@@ -1,7 +1,9 @@
+import numpy as np
 import pygame
 import sys
 
 from GameLogic.Car import Car
+from GameLogic.NeuronalNetwork import NeuronalNetwork
 from GameLogic.Track import Track
 from GameLogic.collision import segments_intersect
 from assets import Color
@@ -18,6 +20,10 @@ lap_started = False
 lap_count = 0
 was_on_line = False
 track1 = Track()
+
+net = NeuronalNetwork()
+distances = car1.get_ray_distances(track1.get_segments())
+steering = float(net.forward(np.array(distances))[0])
 
 FPS = 60
 start_time = pygame.time.get_ticks()
@@ -102,7 +108,7 @@ while running:
     cam_y = car1.y - screen.get_height() / 2
     track1.draw(screen, cam_x, cam_y)
 
-    car1.update()
+    car1.update(steering)
     car1.draw(screen, cam_x, cam_y, segments)
 
 
