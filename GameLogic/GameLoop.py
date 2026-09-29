@@ -15,15 +15,20 @@ WIDTH, HEIGHT = 1280, 800
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Neuroracer")
 
+mode = "MANUAL"
+
+### MODE = MANUAL ###
+
 car1 = Car()
 lap_started = False
 lap_count = 0
 was_on_line = False
 track1 = Track()
 
-net = NeuronalNetwork()
-distances = car1.get_ray_distances(track1.get_segments())
-steering = float(net.forward(np.array(distances))[0])
+### MODE = AI ###
+
+population = [Car() for _ in range(10)]
+
 
 FPS = 60
 start_time = pygame.time.get_ticks()
@@ -57,59 +62,93 @@ while running:
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit()
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_m:
+                mode = "MANUAL"
+            if event.key == pygame.K_a:
+                mode = "AI"
 
     screen.fill(Color.OFF_WHITE)
 
-    corners = car1.get_corners()
     segments = track1.get_segments()
 
-    car_sides = [
-        (corners[0], corners[1]),
-        (corners[1], corners[2]),
-        (corners[2], corners[3]),
-        (corners[3], corners[0])
-    ]
+    if mode == "MANUAL":
+        corners = car1.get_corners()
 
-    for a1, a2 in car_sides:
-        for b1, b2 in segments:
-            if segments_intersect(a1, a2, b1, b2):
-                car1.reset()
-                lap_started = False
-                was_on_line = False
-                elapsed = 0
+        car_sides = [
+            (corners[0], corners[1]),
+            (corners[1], corners[2]),
+            (corners[2], corners[3]),
+            (corners[3], corners[0])
+        ]
 
-    starting_line = track1.get_starting_line()
+        for a1, a2 in car_sides:
+            for b1, b2 in segments:
+                if segments_intersect(a1, a2, b1, b2):
+                    car1.reset()
+                    lap_started = False
+                    was_on_line = False
+                    elapsed = 0
 
-    on_line = False
+        starting_line = track1.get_starting_line()
 
-    for a1, a2 in car_sides:
-        for b1, b2 in starting_line:
-            if segments_intersect(a1, a2, b1, b2):
-                on_line = True
+        on_line = False
 
-    if on_line:
-        if not was_on_line:
-            if lap_started:
-                lap_count += 1
-            lap_started = True
-            start_time = pygame.time.get_ticks()
-        was_on_line = True
-    else:
-        was_on_line = False
+        for a1, a2 in car_sides:
+            for b1, b2 in starting_line:
+                if segments_intersect(a1, a2, b1, b2):
+                    on_line = True
 
-    if lap_started:
-        elapsed = pygame.time.get_ticks() - start_time
-    else:
-        elapsed = 0
+        if on_line:
+            if not was_on_line:
+                if lap_started:
+                    lap_count += 1
+                lap_started = True
+                start_time = pygame.time.get_ticks()
+            was_on_line = True
+        else:
+            was_on_line = False
 
-    draw_hud(elapsed, lap_count)
+        if lap_started:
+            elapsed = pygame.time.get_ticks() - start_time
+        else:
+            elapsed = 0
 
-    cam_x = car1.x - screen.get_width() / 2
-    cam_y = car1.y - screen.get_height() / 2
-    track1.draw(screen, cam_x, cam_y)
+        draw_hud(elapsed, lap_count)
 
-    car1.update(steering)
-    car1.draw(screen, cam_x, cam_y, segments)
+        cam_x = car1.x - screen.get_width() / 2
+        cam_y = car1.y - screen.get_height() / 2
+        track1.draw(screen, cam_x, cam_y)
 
+        car1.update()
+        car1.draw(screen, cam_x, cam_y, segments)
 
-    pygame.display.flip() # writes the framebuffer on the screen
+    elif mode == "AI":
+        cam_x = population[0].x - screen.get_width() / 2
+        cam_y = population[0].y - screen.get_height() / 2
+        track1.draw(screen, cam_x, cam_y)
+
+        for car in population:
+            distances = car.get_ray_distances(segments)
+            steering = float(car.net.forward(np.array(distances))[0])
+
+            corners = car.get_corners()
+
+            car_sides = [
+                (corners[0], corners[1]),
+                (corners[1], corners[2]),
+                (corners[2], corners[3]),
+                (corners[3], corners[0])
+            ]
+
+            for a1, a2 in car_sides:
+                for b1, b2 in segments:
+                    if segments_intersect(a1, a2, b1, b2):
+                        car.reset()
+
+            starting_line = track1.get_starting_line()
+
+            car.update(steering)
+            car.draw(screen, cam_x, cam_y, segments, draw_rays=False)
+
+    pygame.display.flip()  # writes the framebuffer on the screen
