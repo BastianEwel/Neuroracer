@@ -24,6 +24,7 @@ class Car:
         self.rotation_vel = 3
         self.angle = 0
         self.net = NeuronalNetwork()
+        self.alive = True
 
     def rotate(self, left=False, right=False):
         if left:
@@ -35,6 +36,7 @@ class Car:
         self.x, self.y = 2160, 539
         self.vel = 0
         self.angle = 0
+        self.alive = True
 
     def get_corners(self) -> list:
         center = (self.x + self.car_length / 2, self.y + self.car_height / 2)
@@ -58,43 +60,44 @@ class Car:
         return corners
 
     def update(self, steering=None):
-        if steering is None:
-            keys = pygame.key.get_pressed()
+        if self.alive :
+            if steering is None:
+                keys = pygame.key.get_pressed()
 
-            if keys[pygame.K_LEFT]:
-                self.angle += self.rotation_vel
-            if keys[pygame.K_RIGHT]:
-                self.angle -= self.rotation_vel
-            if keys[pygame.K_UP]:
-                self.vel = min(self.vel + self.acceleration, self.max_vel)
-            elif keys[pygame.K_DOWN]:
-                self.vel = max(self.vel - self.acceleration, -self.max_vel / 2)
+                if keys[pygame.K_LEFT]:
+                    self.angle += self.rotation_vel
+                if keys[pygame.K_RIGHT]:
+                    self.angle -= self.rotation_vel
+                if keys[pygame.K_UP]:
+                    self.vel = min(self.vel + self.acceleration, self.max_vel)
+                elif keys[pygame.K_DOWN]:
+                    self.vel = max(self.vel - self.acceleration, -self.max_vel / 2)
+                else:
+                    if self.vel > 0:
+                        self.vel = max(self.vel - self.acceleration, 0)
+                    elif self.vel < 0:
+                        self.vel = min(self.vel + self.acceleration, 0)
+
+                self.x += math.cos(math.radians(self.angle)) * self.vel
+                self.y -= math.sin(math.radians(self.angle)) * self.vel
             else:
-                if self.vel > 0:
-                    self.vel = max(self.vel - self.acceleration, 0)
-                elif self.vel < 0:
-                    self.vel = min(self.vel + self.acceleration, 0)
+                self.angle += steering * self.rotation_vel
 
-            self.x += math.cos(math.radians(self.angle)) * self.vel
-            self.y -= math.sin(math.radians(self.angle)) * self.vel
-        else:
-            self.angle += steering * self.rotation_vel
-
-            self.x += math.cos(math.radians(self.angle)) * self.max_vel
-            self.y -= math.sin(math.radians(self.angle)) * self.max_vel
+                self.x += math.cos(math.radians(self.angle)) * self.max_vel
+                self.y -= math.sin(math.radians(self.angle)) * self.max_vel
 
     def draw(self, screen, cam_x, cam_y, segments, draw_rays=True):
+        if self.alive :
+            angles = [-90, -75, -60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90]
+            if draw_rays:
+                for angle in angles:
+                    result_ray = ray_smallest_dist((self.x + self.car_mid[0], self.y + self.car_mid[1]), segments, self.angle, angle)
+                    if result_ray[1] is not None:
+                        pygame.draw.line(screen, Color.LIGHT_GREY,
+                                     (self.x + self.car_mid[0] - cam_x, self.y + self.car_mid[1] - cam_y),
+                                     (result_ray[1][0] - cam_x, result_ray[1][1] - cam_y))
 
-        angles = [-90, -75, -60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90]
-        if draw_rays:
-            for angle in angles:
-                result_ray = ray_smallest_dist((self.x + self.car_mid[0], self.y + self.car_mid[1]), segments, self.angle, angle)
-                if result_ray[1] is not None:
-                    pygame.draw.line(screen, Color.LIGHT_GREY,
-                                 (self.x + self.car_mid[0] - cam_x, self.y + self.car_mid[1] - cam_y),
-                                 (result_ray[1][0] - cam_x, result_ray[1][1] - cam_y))
-
-        blit_rotate_center(screen, self.original_car, (self.x - cam_x, self.y - cam_y), self.angle)
+            blit_rotate_center(screen, self.original_car, (self.x - cam_x, self.y - cam_y), self.angle)
 
     def get_ray_distances(self, segments):
         distances = []

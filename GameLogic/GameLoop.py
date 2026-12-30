@@ -85,6 +85,7 @@ while running:
         for a1, a2 in car_sides:
             for b1, b2 in segments:
                 if segments_intersect(a1, a2, b1, b2):
+                    car1.alive = False
                     car1.reset()
                     lap_started = False
                     was_on_line = False
@@ -129,26 +130,31 @@ while running:
         track1.draw(screen, cam_x, cam_y)
 
         for car in population:
-            distances = car.get_ray_distances(segments)
-            steering = float(car.net.forward(np.array(distances))[0])
+            if car.alive:
+                distances = car.get_ray_distances(segments)
+                steering = float(car.net.forward(np.array(distances))[0])
 
-            corners = car.get_corners()
+                corners = car.get_corners()
 
-            car_sides = [
-                (corners[0], corners[1]),
-                (corners[1], corners[2]),
-                (corners[2], corners[3]),
-                (corners[3], corners[0])
-            ]
+                car_sides = [
+                    (corners[0], corners[1]),
+                    (corners[1], corners[2]),
+                    (corners[2], corners[3]),
+                    (corners[3], corners[0])
+                ]
 
-            for a1, a2 in car_sides:
-                for b1, b2 in segments:
-                    if segments_intersect(a1, a2, b1, b2):
-                        car.reset()
+                for a1, a2 in car_sides:
+                    for b1, b2 in segments:
+                        if segments_intersect(a1, a2, b1, b2):
+                            car.alive = False
 
-            starting_line = track1.get_starting_line()
+                starting_line = track1.get_starting_line()
 
-            car.update(steering)
-            car.draw(screen, cam_x, cam_y, segments, draw_rays=False)
+                car.update(steering)
+                car.draw(screen, cam_x, cam_y, segments, draw_rays=False)
+
+        if all(not car.alive for car in population):
+            for pcar in population:
+                pcar.reset()
 
     pygame.display.flip()  # writes the framebuffer on the screen
